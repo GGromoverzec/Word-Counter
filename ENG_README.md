@@ -1,9 +1,8 @@
-#ENG
 # WordCounter
 
 WordCounter is a simple desktop app for counting specific spoken phrases through a microphone.
 
-The app listens to speech, recognizes text, and increases the counter when one of the configured phrases is detected. It can be useful for streams, games, local event tracking, or any situation where repeated voice commands need to be counted.
+The app listens to speech, recognizes text, and increases the counter when one of the configured phrases is detected. It is useful for streams, games, local event tracking, or any situation where repeated voice commands need to be counted.
 
 ## Features
 
@@ -14,60 +13,63 @@ The app listens to speech, recognizes text, and increases the counter when one o
 - Microphone selection in settings
 - Shows only active Windows input microphones
 - Recognition log
+- Option to enable or disable the log
+- Log keeps only the last 40 lines
 - Manual counter reset
 - Manual counter value input
 - Custom counter label text
 - Overlay mode
+- Remembers window size and position
 - Automatic settings saving
-- Automatic first-run installation to `AppData`
-- Desktop shortcut creation
+- Runs without installing Python or extra libraries
 - Single-file `.exe` build
 - Custom app icon
 
-## Changes From Version 1.2.4 to 1.4.2
+## Changes From Version 1.2.4 to 1.5.0
 
 ### Added
 
-- Added microphone selection in settings.
-- Added saving of the selected microphone.
-- Added microphone persistence by both device index and device name.
-- Added manual counter value input.
-- Added validation for counter values: only whole numbers `0` and higher are accepted.
-- Added automatic installation to `AppData\Local\WordCounter`.
-- Added desktop shortcut creation.
-- Added `.exe` build.
-- Added custom app icon.
-- Added microphone filtering through the Windows Core Audio API.
+- Microphone selection in settings.
+- Saving selected microphone by both index and device name.
+- Manual counter value input.
+- Counter value validation: only whole numbers `0` and higher are accepted.
+- Microphone filtering through the Windows Core Audio API.
+- Portable-style launch without installing Python or libraries.
+- Custom app icon.
+- Option to enable or disable the log.
+- Log limit of the last 40 lines.
+- Window size and position persistence.
+- Overlay mode button moved to the main screen.
 
 ### Fixed
 
-- Fixed unstable behavior during long app sessions.
-- Fixed UI updates from the background listening thread.
-- Fixed multiple listening threads starting after pressing `START` several times.
-- Fixed delayed reaction when pressing `STOP`.
-- Fixed selected microphone resetting after changing the interface language.
-- Fixed the overly large microphone list.
-- Removed unnecessary devices such as `Microsoft Sound Mapper`, `Primary Sound Capture Driver`, `Stereo Mix`, `Line In`, and technical duplicates.
-- Fixed `.exe` packaging issue where the app failed to start because Tcl/Tk data was missing.
-- Fixed console windows appearing when launching the app.
-- Fixed interface text encoding issues.
+- Unstable behavior during long app sessions.
+- UI updates from the background listening thread.
+- Multiple listening threads starting after pressing `START` several times.
+- Delayed reaction when pressing `STOP`.
+- Selected microphone resetting after changing the interface language.
+- Overly large microphone list.
+- Unnecessary devices such as `Microsoft Sound Mapper`, `Primary Sound Capture Driver`, `Stereo Mix`, `Line In`, and technical duplicates.
+- `.exe` packaging issue with missing Tcl/Tk data.
+- Console windows appearing on launch.
+- Interface text encoding issues.
 
 ## Settings Location
 
-Settings are stored in the user folder:
+In version 1.5.0, settings are stored next to the program:
 
-`AppData\Local\WordCounter\settings.json`
+`settings.json`
 
-This keeps the program folder clean and makes updates easier.
+This makes it possible to move the app together with its settings to another computer.
 
 ## Launch
 
-Download and run:
+Download the archive or program folder and run:
 
-`WordCounter_1.4.2.exe`
+`WordCounter_1.5.0.exe`
 
-On first launch, the app automatically creates its working folder in `AppData\Local\WordCounter` and creates a desktop shortcut.
+Python and extra libraries are not required.
 
 ## Version
 
-Current version: `1.4.2`
+Current version: `1.5.0`

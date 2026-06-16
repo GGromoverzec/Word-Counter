@@ -14,12 +14,8 @@ from tkinter import messagebox
 ctk.set_appearance_mode("dark")
 
 APP_NAME = "WordCounter"
-APP_VERSION = "1.4.2"
-LOCAL_APPDATA = os.environ.get(
-    "LOCALAPPDATA",
-    os.path.join(os.path.expanduser("~"), "AppData", "Local")
-)
-APP_DIR = os.path.join(LOCAL_APPDATA, APP_NAME)
+APP_VERSION = "1.5.0"
+APP_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 DATA_FILE = os.path.join(APP_DIR, "settings.json")
 DESKTOP_DIR = os.path.join(os.path.expanduser("~"), "Desktop")
 SHORTCUT_FILE = os.path.join(DESKTOP_DIR, f"{APP_NAME}.lnk")
@@ -148,7 +144,7 @@ def install_if_needed():
         pass
 
 
-install_if_needed()
+# Portable build: no AppData installation, no desktop shortcut, no relaunch.
 
 # ---------- ПЕРЕКЛАД ----------
 lang_pack = {
@@ -161,6 +157,7 @@ lang_pack = {
         "set_count_btn": "ВСТАНОВИТИ",
         "count_error_title": "Помилка",
         "count_error_text": "Введіть ціле число 0 або більше.",
+        "log_enabled": "Лог увімкнено",
         "overlay": "Оверлей режим",
         "ui_lang": "Мова інтерфейсу",
         "speech_lang": "Мова розпізнавання",
@@ -186,6 +183,7 @@ lang_pack = {
         "set_count_btn": "УСТАНОВИТЬ",
         "count_error_title": "Ошибка",
         "count_error_text": "Введите целое число 0 или больше.",
+        "log_enabled": "Лог включен",
         "overlay": "Оверлей режим",
         "ui_lang": "Язык интерфейса",
         "speech_lang": "Язык распознавания",
@@ -211,6 +209,7 @@ lang_pack = {
         "set_count_btn": "SET",
         "count_error_title": "Error",
         "count_error_text": "Enter a whole number 0 or higher.",
+        "log_enabled": "Log enabled",
         "overlay": "Overlay mode",
         "ui_lang": "UI Language",
         "speech_lang": "Speech Language",
@@ -249,7 +248,9 @@ def load_data():
         "mic_index": None,
         "mic_name": None,
         "language": "ru-RU",
-        "ui_lang": "ua"
+        "ui_lang": "ua",
+        "log_enabled": True,
+        "window_geometry": "600x500"
     }
     defaults.update(loaded)
     return defaults
@@ -275,6 +276,7 @@ mic_choices = {}
 
 # Лог буде створений пізніше.
 log_box = None
+log_lines = []
 
 
 def on_ui_thread(callback):
@@ -285,12 +287,34 @@ def on_ui_thread(callback):
 
 
 def write_log(text):
+    if not data.get("log_enabled", True):
+        return
+
+    log_lines.append(text)
+    del log_lines[:-40]
+
     def update_log():
         if log_box:
-            log_box.insert("end", text + "\n")
+            log_box.delete("1.0", "end")
+            log_box.insert("end", "\n".join(log_lines))
+
+            if log_lines:
+                log_box.insert("end", "\n")
+
             log_box.see("end")
 
     on_ui_thread(update_log)
+
+
+def refresh_log_box():
+    if not log_box:
+        return
+
+    log_box.delete("1.0", "end")
+
+    if data.get("log_enabled", True) and log_lines:
+        log_box.insert("end", "\n".join(log_lines) + "\n")
+        log_box.see("end")
 
 
 def normalize_audio_name(name):
@@ -600,7 +624,10 @@ def listen():
 # ---------- UI ----------
 app = ctk.CTk()
 app.title(f"WordCounter {APP_VERSION}")
-app.geometry("600x500")
+try:
+    app.geometry(data.get("window_geometry", "600x500"))
+except Exception:
+    app.geometry("600x500")
 
 count_label = ctk.CTkLabel(app, font=("Arial", 50))
 count_label.pack(side="top", pady=20)
@@ -615,7 +642,7 @@ def set_status(state):
 
 # ---------- TABVIEW ----------
 def build_tabs():
-    global tabview, main_tab, settings_tab, phrases_tab, log_tab, log_box
+    global tabview, main_tab, settings_tab, phrases_tab, log_tab, log_box, log_switch
 
     try:
         tabview.destroy()
@@ -634,8 +661,17 @@ def build_tabs():
 
     build_ui()
 
+    log_switch = ctk.CTkSwitch(log_tab, text=get_text("log_enabled"), command=toggle_log)
+    log_switch.pack(anchor="w", padx=10, pady=(10, 0))
+
+    if data.get("log_enabled", True):
+        log_switch.select()
+    else:
+        log_switch.deselect()
+
     log_box = ctk.CTkTextbox(log_tab)
     log_box.pack(fill="both", expand=True, padx=10, pady=10)
+    refresh_log_box()
 
 
 def build_ui():
@@ -649,6 +685,7 @@ def build_ui():
     ctk.CTkButton(main_tab, text=get_text("start"), command=start).pack(pady=5)
     ctk.CTkButton(main_tab, text=get_text("stop"), command=stop).pack(pady=5)
     ctk.CTkButton(main_tab, text=get_text("reset"), command=reset_counter).pack(pady=5)
+    ctk.CTkButton(main_tab, text=get_text("overlay"), command=toggle_overlay_mode).pack(pady=5)
     ctk.CTkLabel(main_tab, text=get_text("set_count_label")).pack(pady=(15, 2))
 
     count_entry = ctk.CTkEntry(main_tab, width=140)
@@ -681,8 +718,6 @@ def build_ui():
     mic_menu.pack(pady=5)
     mic_menu.set(get_current_microphone_label())
     mic_menu.configure(command=set_microphone)
-
-    ctk.CTkButton(settings_tab, text=get_text("overlay"), command=toggle_overlay_mode).pack(pady=10)
 
     # PHRASES
     ctk.CTkLabel(phrases_tab, text=get_text("counter_text_label")).pack()
@@ -811,6 +846,19 @@ def set_microphone(choice):
     save_data()
 
 
+def toggle_log():
+    enabled = bool(log_switch.get())
+
+    with state_lock:
+        data["log_enabled"] = enabled
+
+    if not enabled:
+        log_lines.clear()
+
+    refresh_log_box()
+    save_data()
+
+
 def save_overlay():
     with state_lock:
         data["overlay_text"] = entry.get()
@@ -833,4 +881,23 @@ build_tabs()
 update_ui()
 set_status("idle")
 
+def save_window_geometry():
+    try:
+        geometry = app.geometry()
+    except Exception:
+        return
+
+    with state_lock:
+        data["window_geometry"] = geometry
+
+    save_data()
+
+
+def on_close():
+    stop()
+    save_window_geometry()
+    app.destroy()
+
+
+app.protocol("WM_DELETE_WINDOW", on_close)
 app.mainloop()
