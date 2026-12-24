@@ -27,6 +27,14 @@ OFFLINE_PACKAGES = frozenset(("torch", "torchaudio", "tensorflow", "transformers
                               "soundfile", "librosa"))
 
 
+# The exact upstream FLAC executable supplied by SpeechRecognition's tested
+# Windows wheel is the official Xiph Win32 1.3.2 binary. Keep its matching
+# source alongside every distributable package, not just a license link.
+FLAC_WIN32_SHA256 = "0fcc96b4c0dc7990ab0c39dbfbc82faed366c5888f0f4a33f464ea3b79b7f085"
+FLAC_SOURCES = {
+    "flac-1.3.2.tar.xz": "91cfc3ed61dc40f47f050a109b08610667d73477af6ef36dcad31c31a4a8d53f",
+}
+
 MASCOT_REQUIRED = ("mascot-head.png", "mascot-attribution.txt")
 MASCOT_AUDIO = "mascot-meow.wav"
 
@@ -124,6 +132,18 @@ def unexpected_payload(name):
     return False
 
 
+def verify_flac_corresponding_source(out):
+    helper = out / "_internal" / "speech_recognition" / "flac-win32.exe"
+    if not helper.is_file() or digest(helper) != FLAC_WIN32_SHA256:
+        raise ValueError("FLAC helper differs from the verified upstream binary")
+    sources = out / "LICENSES" / "FLAC" / "source"
+    for name, sha256 in FLAC_SOURCES.items():
+        file = sources / name
+        if not file.is_file() or digest(file) != sha256:
+            raise ValueError("Missing or mismatched corresponding source: " + name)
+    if not (out / "LICENSES" / "FLAC" / "SOURCE.txt").is_file():
+        raise ValueError("Missing FLAC source provenance notice")
+
 def verify_payload(out):
     """Check physical assets and EXE's embedded module inventory."""
     from PyInstaller.archive.readers import CArchiveReader
@@ -132,6 +152,7 @@ def verify_payload(out):
     unexpected = [name for name in paths if unexpected_payload(name)]
     if unexpected:
         raise ValueError("Unexpected offline or personal payload: " + ", ".join(unexpected[:10]))
+    verify_flac_corresponding_source(out)
     archive = CArchiveReader(out / "WordCounter.exe")
     modules = archive.open_embedded_archive("PYZ.pyz").toc
     bad_modules = [name for name in modules if name.split(".")[0] in OFFLINE_PACKAGES]
@@ -148,6 +169,15 @@ def notices(out, extra):
     shutil.copyfile(Path(sys.base_prefix) / "LICENSE.txt", licenses / "Python.txt")
     for name in BASE_NOTICES:
         shutil.copy2(extra / (name + ".txt"), licenses)
+    flac = licenses / "FLAC"
+    sources = flac / "source"
+    sources.mkdir(parents=True)
+    for name, sha256 in FLAC_SOURCES.items():
+        src = extra / "sources" / name
+        if not src.is_file() or digest(src) != sha256:
+            raise ValueError("Missing or mismatched upstream source: " + name)
+        shutil.copy2(src, sources / name)
+    shutil.copy2(extra / "FLAC-SOURCE.txt", flac / "SOURCE.txt")
     versions = []
     for name in RUNTIME_NOTICE_PACKAGES:
         dist = metadata.distribution(name)
@@ -179,7 +209,7 @@ def assemble(build, extra, release):
     shutil.copy2(build / "WordCounter.exe", out)
     (out / "locales").mkdir()
     for lang in ("uk", "ru", "en"):
-        shutil.copy2(ROOT / "locales" / (lang + ".json"), out / "locales")
+        shutil.copy2(ROOT / "src" / "locales" / (lang + ".json"), out / "locales")
     (out / "assets").mkdir()
     mascot_names, mascot_info = validate_mascot_assets(ROOT / "assets")
     if not mascot_info["meow_present"]:

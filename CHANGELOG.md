@@ -27,4 +27,4 @@
 - Recognition journal, 40-entry limit, local settings and overlay.
 - Improved Start/Stop behavior, microphone filtering, UI language handling
   and portable Windows launch.
-- Previous source remains available as [WordCounter_1.5.0.py](WordCounter_1.5.0.py).
+- Previous source remains available as [WordCounter_1.5.0.py](legacy/WordCounter_1.5.0.py).

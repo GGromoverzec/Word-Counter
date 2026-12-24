@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from tests import ROOT, SRC
 from devices import get_microphone_options
 from packaging_rc import assemble
 import storage
@@ -55,7 +56,7 @@ class PortableReleaseTests(unittest.TestCase):
         # The removed backend must not be importable from the checkout. The assembler
         # can produce a standalone Google build without any model or weights input.
         import inspect
-        self.assertFalse((Path(__file__).parent / "engines.py").exists())
+        self.assertFalse((SRC / "engines.py").exists() or (ROOT / "engines.py").exists())
         self.assertNotIn("model", inspect.signature(assemble.assemble).parameters)
         self.assertFalse((assemble.HERE / "model-lock.json").exists())
 
@@ -75,7 +76,7 @@ class PortableReleaseTests(unittest.TestCase):
 
     def test_signal_icon_assets_share_vector_and_png_frame(self):
         import struct
-        root = Path(__file__).parent / "assets"
+        root = ROOT / "assets"
         png = (root / "signal-icon.png").read_bytes()
         ico = (root / "signal-icon.ico").read_bytes()
         self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
@@ -123,7 +124,7 @@ class PortableReleaseTests(unittest.TestCase):
         import hashlib
         import struct
         import wave
-        assets = Path(__file__).parent / "assets"
+        assets = ROOT / "assets"
         raw = (assets / "mascot-head.png").read_bytes()
         self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual(struct.unpack_from(">II", raw, 16), (816, 816))

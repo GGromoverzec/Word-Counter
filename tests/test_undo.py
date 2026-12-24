@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from queue import Empty, SimpleQueue
 import runpy
+from tests import ENTRY, ROOT
 import sys
 from tempfile import TemporaryDirectory
 from threading import get_ident
@@ -113,7 +114,7 @@ class UndoUI(unittest.TestCase):
         self.ui["data"].update(count=20, phrases=["кіт"])
 
     def open_ui(self):
-        ui = runpy.run_path("WordCounter_1.6.py")["apply_message"].__globals__
+        ui = runpy.run_path(str(ENTRY))["apply_message"].__globals__
         ui.update(app=MagicMock(), count_label=MagicMock(), count_entry=MagicMock(),
                   status_label=MagicMock(), undo_button=MagicMock(), shortcut_switch=MagicMock(),
                   modifier_menu=MagicMock(), key_menu=MagicMock(), settings_tab=MagicMock())

@@ -9,7 +9,7 @@ from unittest.mock import patch
 import storage
 from diagnostics import Diagnostics
 from session import Session
-from test_wordcounter import until
+from tests.test_wordcounter import until
 
 
 def burst(cancel, pipe):

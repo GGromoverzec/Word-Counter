@@ -3,6 +3,10 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import inspect
 import multiprocessing as mp
+import sys
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import ENTRY
 import storage
 import runpy
 
@@ -101,7 +105,7 @@ def launch(temp, restart):
     assert path.exists() == restart
     with (patch("storage.portable_path", return_value=path),
           patch.object(Session, "start"), patch.object(ctk.CTk, "mainloop", smoke)):
-        runpy.run_path("WordCounter_1.6.py", run_name="__main__")
+        runpy.run_path(str(ENTRY), run_name="__main__")
 
 
 if __name__ == "__main__":

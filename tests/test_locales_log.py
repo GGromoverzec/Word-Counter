@@ -1,5 +1,6 @@
 import json
 import runpy
+from tests import ENTRY, ROOT
 import shutil
 import sys
 import unittest
@@ -87,7 +88,7 @@ class Locales(unittest.TestCase):
         with (patch.dict(sys.modules, customtkinter=MagicMock(), speech_recognition=MagicMock(),
                          tkinter=tk), patch("translations.LOCALES", self.folder),
               patch("storage.portable_path", return_value=settings), patch.object(Session, "start")):
-            ui = runpy.run_path("WordCounter_1.6.py", run_name="__main__")
+            ui = runpy.run_path(str(ENTRY), run_name="__main__")
             self.addCleanup(ui["diagnostics"].close)
             tk.messagebox.showwarning.assert_called_once()
             self.assertIn("uk.json", tk.messagebox.showwarning.call_args.args[1])

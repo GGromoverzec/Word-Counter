@@ -12,5 +12,5 @@ Changes from 1.5.0
 Windows x64 local portable package verification includes mock Google
 requests, asset checks and relocation. It is not proof of live Google
 accuracy, microphone reliability or service availability; native macOS/Linux
-portable packages are not yet verified. No public binary release is implied.
+portable packages are not yet verified.
 Review license/asset notices before redistribution.

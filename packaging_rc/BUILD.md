@@ -1,13 +1,22 @@
 # Build WordCounter 1.6.0-rc7
 
-The tested target is Windows x64. Build from a clean checkout into fresh
+The tested application target is Windows x64. Build locally from a clean checkout into fresh
 directories and never copy a live settings file, log, recording or model.
 The build uses local project dependencies; no model or runtime download is
-needed. This guide creates a **local unsigned package**, not a publication.
+needed. This guide creates a **local unsigned package**, not a publication. Do not
+publish a binary until the exact runtime and all third-party redistribution
+requirements have been verified.
 
 ## Windows x64
 
-Use CPython 3.12 x64 with Tk 8.6, a writable project directory, and Windows
+For local development tests, use a compatible CPython x64 interpreter with
+Tk 8.6. The existing Windows dependency lock was tested with Python 3.12.
+For public binaries use only a verifiably public, redistributable runtime;
+do not ship an IDE/assistant-internal Python runtime. A current public
+build-only candidate is the Astral Python 3.13.18 distribution described
+below; public binary licensing and full dependency testing remain separate.
+
+Use a writable project directory and Windows
 .NET Framework 4.x with the Framework64 C# compiler for the optional
 graphical extractor. The checked dependency lock is in
 [windows.lock](windows.lock). It pins the development build dependencies,
@@ -20,11 +29,11 @@ py -3.12 -m venv .venv-rc
 $py = ".venv-rc/Scripts/python.exe"
 & $py -m pip install -r packaging_rc/windows.lock
 & $py -m pip check
-& $py -X utf8 -m unittest
-& $py -X utf8 smoke_ui.py
+& $py -X utf8 -m unittest discover
+& $py -X utf8 tests/smoke_ui.py
 $env:PYINSTALLER_CONFIG_DIR = Join-Path $PWD "work/pi-cache"
 & $py -B packaging_rc/make_icon.py --check
-& $py -m PyInstaller --workpath work/pyi --distpath work/dist1 WordCounter.rc.spec
+& $py -m PyInstaller --workpath work/pyi --distpath work/dist1 packaging_rc/WordCounter.rc.spec
 & $py -X utf8 packaging_rc/assemble.py work/dist1/WordCounter packaging_rc/notices release-candidate
 & ./packaging_rc/make-gui.ps1
 & $py -X utf8 packaging_rc/verify_windows.py
@@ -50,6 +59,25 @@ endpoint count verification without opening a microphone stream.
 Google test traffic is mocked; any Python socket connection is blocked.
 No audio is played in these automated tests. They do not establish live
 recognition accuracy, provider availability, or behavior on other computers.
+
+## Public build-only runtime candidate
+
+The public Astral Python Build Standalone project supplies a redistributable
+CPython 3.13.18 x64 archive (not a PSF installer). The December 11, 2026
+non-free-threaded install-only artifact is:
+
+https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18%2B20261211-x86_64-pc-windows-msvc-install_only.tar.gz
+
+SHA-256:
+b2beeb6595d743546592a04c476f80b0f840073c04f281993b07499f7c80fa9e
+
+Verify the SHA-256 before extracting in an ignored local build directory.
+The archive was checksum-verified and imports Tk 8.6 and OpenSSL 3.5.10.
+Do not redistribute the archive or a derived EXE simply on that basis:
+check the exact build metadata, third-party notices, Microsoft runtime
+redistribution rights and compatible public dependency wheels before a
+public release. The Python 3.13-specific dependency and full binary audit
+remain separate from the source-only reorganization.
 
 ## Other platforms
 

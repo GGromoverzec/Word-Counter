@@ -2,6 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import multiprocessing as mp
 import runpy
+from tests import ENTRY, ROOT, SRC
 import sys
 import time
 import unittest
@@ -57,7 +58,7 @@ class Integration(unittest.TestCase):
         self.addCleanup(redirect.stop)
         with patch.dict(sys.modules, customtkinter=MagicMock(), speech_recognition=MagicMock(),
                         tkinter=MagicMock()):
-            self.ui = runpy.run_path("WordCounter_1.6.py")["apply_message"].__globals__
+            self.ui = runpy.run_path(str(ENTRY))["apply_message"].__globals__
         self.addCleanup(self.ui["diagnostics"].close)
         self.ui.update(save_data=MagicMock(), count_label=MagicMock(), count_entry=MagicMock(),
                        mic_menu=MagicMock(), status_label=MagicMock())
@@ -68,12 +69,36 @@ class Integration(unittest.TestCase):
         gui.CTkTabview.return_value.add.return_value.winfo_children.return_value = []
         with patch.dict(sys.modules, customtkinter=gui, speech_recognition=MagicMock(),
                         tkinter=MagicMock()), patch.object(Session, "start") as start:
-            namespace = runpy.run_path("WordCounter_1.6.py", run_name="__main__")
+            namespace = runpy.run_path(str(ENTRY), run_name="__main__")
             namespace["diagnostics"].close()
             gui.CTk.return_value.mainloop.assert_called_once()
             gui.CTk.return_value.bind.assert_called_once()
             start.assert_called_once()
             self.assertIsNone(start.call_args.args[0])
+
+    def test_root_launcher_works_from_an_unrelated_directory(self):
+        # Exercise the same top-level file a source user launches, with no
+        # preconfigured PYTHONPATH and no real microphone/Google access.
+        from contextlib import chdir
+        gui, tk = MagicMock(), MagicMock()
+        search = [path for path in sys.path if Path(path or ".").resolve() != SRC]
+        self.assertNotIn(str(SRC), search)
+        with TemporaryDirectory() as unrelated, chdir(unrelated), \
+                patch.object(sys, "path", search), \
+                patch.dict(sys.modules, customtkinter=gui, tkinter=tk,
+                           speech_recognition=MagicMock()), patch.object(Session, "start") as start:
+            ns = runpy.run_path(str(ENTRY), run_name="__main__")
+            self.assertEqual(ns["APP_DIR"], ROOT)
+            self.assertIn(str(SRC), sys.path)
+            self.assertEqual(ns["DATA_FILE"], self.ui["DATA_FILE"])
+            self.assertEqual(ns["catalog"].unavailable, [])
+            self.assertEqual(set(ns["catalog"].languages), {"ua", "ru", "en"})
+            self.assertTrue((ns["APP_DIR"] / "assets" / "signal-icon.ico").is_file())
+            self.assertTrue((SRC / "locales" / "uk.json").is_file())
+            start.assert_called_once()
+            self.assertIsNone(start.call_args.args[0])
+            gui.CTk.return_value.mainloop.assert_called_once()
+            ns["diagnostics"].close()
 
     def test_corrupt_warning_and_read_only(self):
         path = self.ui["DATA_FILE"]
@@ -81,7 +106,7 @@ class Integration(unittest.TestCase):
         gui, tk = MagicMock(), MagicMock()
         with patch.dict(sys.modules, customtkinter=gui, speech_recognition=MagicMock(),
                         tkinter=tk), patch.object(Session, "start"):
-            ui = runpy.run_path("WordCounter_1.6.py", run_name="__main__")
+            ui = runpy.run_path(str(ENTRY), run_name="__main__")
             tk.messagebox.showwarning.assert_called_once()
             ui["save_data"]()
             ui["diagnostics"].close()

@@ -5,6 +5,7 @@ for these tests and never an attempt to open or record from a microphone.
 """
 from pathlib import Path
 import runpy
+from tests import ENTRY, ROOT
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -249,7 +250,7 @@ class UI(unittest.TestCase):
         self.enterContext(patch.dict(sys.modules, customtkinter=MagicMock(),
                                      tkinter=MagicMock(), speech_recognition=MagicMock()))
         self.enterContext(patch.object(session.Session, "start"))
-        self.ui = runpy.run_path("WordCounter_1.6.py", run_name="__main__")["start"].__globals__
+        self.ui = runpy.run_path(str(ENTRY), run_name="__main__")["start"].__globals__
         self.addCleanup(self.ui["diagnostics"].close)
         self.ui["session"].start.reset_mock()
 

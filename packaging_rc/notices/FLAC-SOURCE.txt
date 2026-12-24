@@ -1,0 +1,27 @@
+FLAC 1.3.2 helper and source provenance
+
+SpeechRecognition 3.16.1 ships flac-win32.exe as a separate FLAC encoder.
+The verified helper is Xiph's official Win32 FLAC 1.3.2 binary.
+Binary SHA-256:
+0fcc96b4c0dc7990ab0c39dbfbc82faed366c5888f0f4a33f464ea3b79b7f085
+
+Official binary archive (matching Win32 member):
+https://ftp.osuosl.org/pub/xiph/releases/flac/flac-1.3.2-win.zip
+Archive SHA-256:
+4cca0acfa829921ab647f48e83f4b40288f2018d7819f0b15230d3992c13c966
+
+Official FLAC source archive (included under source/):
+https://ftp.osuosl.org/pub/xiph/releases/flac/flac-1.3.2.tar.xz
+Archive SHA-256:
+91cfc3ed61dc40f47f050a109b08610667d73477af6ef36dcad31c31a4a8d53f
+
+Official checksums: https://ftp.osuosl.org/pub/xiph/releases/flac/SHA256SUMS.txt
+The unmodified source archive includes FLAC C/C++ sources, Windows build
+project files and license texts. The bundled executable's GPL license is
+also preserved in the SpeechRecognition notices.
+
+The encoder is a separate program, not WordCounter source code. Its exact
+statically linked dependencies and complete corresponding-source obligations,
+including any linked libogg code, must be verified before public distribution
+of the binary package. The included FLAC archive alone is not a statement of
+complete licensing clearance. This source-tree update is not a binary release.

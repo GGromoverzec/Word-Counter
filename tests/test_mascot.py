@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+from tests import ROOT
 import signal_ui
 
 
@@ -13,7 +14,7 @@ class SoundPolicy(unittest.TestCase):
     def setUp(self):
         self.sound = SimpleNamespace(PlaySound=Mock(), SND_FILENAME=0x20000,
                                      SND_ASYNC=1, SND_NODEFAULT=2)
-        self.path = Path(__file__).parent / "assets" / "mascot-meow.wav"
+        self.path = ROOT / "assets" / "mascot-meow.wav"
 
     def test_local_meow_is_async_no_fallback(self):
         self.assertTrue(self.path.is_file())

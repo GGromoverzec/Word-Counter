@@ -1,6 +1,6 @@
 # WordCounter 1.6.0-rc7
 
-[Українська](UKR_README.md) · [Русский](RUS_README.md)
+[Українська](docs/UKR_README.md) · [Русский](docs/RUS_README.md)
 
 WordCounter is a desktop counter for spoken words and phrases, designed for
 streams, games and other situations where repeated speech needs to be counted.
@@ -44,7 +44,9 @@ require a system Python installation. Do **not** copy only the EXE: keep
 `_internal`, `assets` and `locales` beside it. Copy the whole folder to
 move the app and its settings.
 
-This source update does not itself publish a new binary release. macOS and
+Use the Windows x64 ZIP or optional graphical unpacker from [Releases](https://github.com/GGromoverzec/Word-Counter/releases) once redistribution review is complete, or follow the local build guide. The
+current source reorganization does not authorize distribution of new binary
+artifacts until runtime and dependency licensing checks are cleared. macOS and
 Linux require their own native dependencies, builds and testing; they have
 not been verified for this pre-release.
 
@@ -59,11 +61,11 @@ or automatic alternate recognizer is included.
 
 Settings/backup and the technical log stay in the portable folder; the
 recognition journal is memory-only. Do not share a live folder containing
-your personal settings. Read [privacy and service details](PRIVACY.md).
+your personal settings. Read [privacy and service details](docs/PRIVACY.md).
 
 ## Tests and license
 
-Run `python -m unittest` and `python smoke_ui.py` in the project environment.
+Run `python -m unittest discover` and `python tests/smoke_ui.py` in the project environment.
 The automated checks use mocked recognition and audio devices; they do not
 establish live Google accuracy or microphone reliability on other machines.
 
@@ -72,5 +74,9 @@ audio are distributed with permission separately; see
 [asset credits](assets/mascot-attribution.txt).
 [Third-party and binary-distribution notes](packaging_rc/THIRD-PARTY.txt).
 
+Project layout: `src/` runtime and locales, `assets/` icons and mascot,
+`tests/` automated checks, `packaging_rc/` Windows build tooling,
+`docs/` translated guides and privacy, `legacy/` previous source.
+
 See [CHANGELOG.md](CHANGELOG.md) for the version history. The original
-[1.5.0 source](WordCounter_1.5.0.py) remains available.
+[1.5.0 source](legacy/WordCounter_1.5.0.py) remains available.

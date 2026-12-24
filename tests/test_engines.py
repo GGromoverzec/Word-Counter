@@ -3,6 +3,7 @@ import inspect
 import json
 from pathlib import Path
 import runpy
+from tests import ENTRY, ROOT
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -11,7 +12,7 @@ from unittest.mock import MagicMock, patch
 from types import SimpleNamespace as NS
 
 from session import Session, capture, worker, GOOGLE_ENDPOINT
-from test_wordcounter import until
+from tests.test_wordcounter import until
 import storage
 
 
@@ -199,7 +200,7 @@ class UI(unittest.TestCase):
 
     def launch(self, expect_scan=True):
         Session.start.reset_mock()
-        ui = runpy.run_path("WordCounter_1.6.py", run_name="__main__")["start"].__globals__
+        ui = runpy.run_path(str(ENTRY), run_name="__main__")["start"].__globals__
         self.addCleanup(ui["diagnostics"].close)
         if expect_scan:
             ui["session"].start.assert_called_once()

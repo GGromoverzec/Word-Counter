@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import runpy
+from tests import ENTRY, ROOT
 import shutil
 import sys
 from tempfile import TemporaryDirectory
@@ -22,7 +23,7 @@ class PortablePaths(unittest.TestCase):
 
     def launch(self, root):
         with patch("storage.portable_root", return_value=root):
-            ui = runpy.run_path("WordCounter_1.6.py", run_name="__main__")["start"].__globals__
+            ui = runpy.run_path(str(ENTRY), run_name="__main__")["start"].__globals__
         self.addCleanup(ui["diagnostics"].close)
         ui["session"].start.reset_mock()
         return ui

@@ -24,9 +24,18 @@ PyInstaller: https://pyinstaller.org/
 
 SpeechRecognition bundles a separate FLAC executable and LICENSE-FLAC.txt.
 See https://xiph.org/flac/ and the license shipped with the actual package.
+The exact verified FLAC 1.3.2 source archive is included under
+notices/sources, with upstream identity and hashes in notices/FLAC-SOURCE.txt.
+The build copies the archive into LICENSES/FLAC/source and verifies it.
+Static dependency/source coverage (including possible libogg) remains a
+public-binary release gate.
 The application uses Google only; no other speech-model runtime is bundled.
 
 A successful local package build is not a binary licensing clearance.
+Do not redistribute internal IDE or assistant runtimes; use only a verified
+public Python build with its full applicable notices. Microsoft restricts
+redistribution of individual VC runtime files to appropriately licensed users;
+the portable package must not be published until entitlement is verified.
 Before publicly distributing prebuilt ZIPs or EXEs, verify corresponding
 source or source-offer obligations for the exact FLAC helper, PyInstaller
 bootloader terms for the actual version, PortAudio notices, font license,
@@ -37,4 +46,4 @@ Provide required notices and corresponding source/build material where
 applicable. This source update is not a new public binary release.
 
 Google service availability and provider terms are separate from the MIT
-code license. See GOOGLE.md and repository PRIVACY.md.
+code license. See GOOGLE.md and repository docs/PRIVACY.md.

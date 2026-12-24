@@ -17,7 +17,11 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-HERE = Path(__file__).resolve().parent
+# Also executed as a standalone child process by the native UI test.
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import ROOT, ENTRY
+HERE = ROOT
 
 
 def flush(app, duration=0.16):
@@ -558,7 +562,7 @@ def probe(case):
             forbidden.append(patches.enter_context(patch.object(owner, key,
                 side_effect=AssertionError(name + " attempted in isolated UI test"))))
         try:
-            runpy.run_path(str(HERE / "WordCounter_1.6.py"), run_name="__main__")
+            runpy.run_path(str(ENTRY), run_name="__main__")
         except tk.TclError as e:
             if "no display name" in str(e) or "couldn't connect to display" in str(e):
                 print("SKIP:no Tk display available", file=sys.stderr)

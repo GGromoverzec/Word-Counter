@@ -3,6 +3,16 @@ import multiprocessing as mp
 if __name__ == "__main__":
     mp.freeze_support()
 
+# Source checkouts keep the implementation modules in src/. Frozen builds use
+# PyInstaller's bundled module paths; keep the same portable root as before.
+import sys
+from pathlib import Path
+
+if not getattr(sys, "frozen", False):
+    modules = str(Path(__file__).resolve().parent / "src")
+    if modules not in sys.path:
+        sys.path.insert(0, modules)
+
 import hotkey
 from undo import UndoHistory
 from matcher import count_matches
@@ -15,7 +25,6 @@ from translations import Catalog
 from copy import deepcopy
 import storage
 from diagnostics import Diagnostics
-import sys
 from tkinter import Menu, messagebox, PhotoImage, TclError
 from engine_ui import EnginePanel
 import signal_ui as sig
