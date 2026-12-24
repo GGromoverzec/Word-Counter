@@ -1,0 +1,19 @@
+WordCounter | Hidden mascot credits
+
+Artwork: DOOMCAT Zahar.png.
+Supplied by the project maintainer; included unchanged as mascot-head.png
+(816 x 816 RGBA).
+
+Sound: meow-1.mp3.
+Supplied by the project maintainer; included as mascot-meow.wav, a direct
+decode to mono 48 kHz 16-bit PCM WAV (0.847521 seconds).
+No pitch, tempo, volume, or content changes were made.
+
+The project maintainer has explicitly confirmed permission to redistribute
+both supplied mascot assets with WordCounter. The original authors and
+independent licensing terms have not been specified. This confirmation
+does not establish a public-domain dedication or a general-purpose
+license for reuse of these two assets in unrelated projects.
+
+The repository's MIT software license applies to the software code; it
+does not by itself grant additional rights to these supplied mascot files.

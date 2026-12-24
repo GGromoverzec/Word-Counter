@@ -1,0 +1,40 @@
+WordCounter 1.6.0-rc7 / third-party notices
+
+The repository's MIT license covers WordCounter software code and related
+project documentation. Dependencies and distributed assets have separate
+terms. See ../LICENSE and ../assets/mascot-attribution.txt. The supplied
+mascot image and sound are included with redistribution permission confirmed
+by the maintainer; this does not assert a general MIT/CC0/public-domain
+license for those assets or unrelated reuse rights.
+
+Local package builds collect Python, Tcl/Tk, Roboto, PyAudio, PortAudio,
+CustomTkinter, SpeechRecognition, PyInstaller and supporting dependency
+notices into LICENSES. The checked-in notices directory contains license
+texts for Tcl/Tk, Roboto and PortAudio. Consult the actual distributed
+package versions and their upstream projects:
+
+Python: https://www.python.org/
+Tcl/Tk: https://www.tcl.tk/
+CustomTkinter: https://github.com/TomSchimansky/CustomTkinter
+Roboto: https://github.com/googlefonts/Roboto
+PyAudio: https://pypi.org/project/PyAudio/
+PortAudio: https://portaudio.com/
+SpeechRecognition: https://github.com/Uberi/speech_recognition
+PyInstaller: https://pyinstaller.org/
+
+SpeechRecognition bundles a separate FLAC executable and LICENSE-FLAC.txt.
+See https://xiph.org/flac/ and the license shipped with the actual package.
+The application uses Google only; no other speech-model runtime is bundled.
+
+A successful local package build is not a binary licensing clearance.
+Before publicly distributing prebuilt ZIPs or EXEs, verify corresponding
+source or source-offer obligations for the exact FLAC helper, PyInstaller
+bootloader terms for the actual version, PortAudio notices, font license,
+and redistribution terms for any Microsoft Visual C++/Universal CRT DLLs.
+Microsoft reference:
+https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
+Provide required notices and corresponding source/build material where
+applicable. This source update is not a new public binary release.
+
+Google service availability and provider terms are separate from the MIT
+code license. See GOOGLE.md and repository PRIVACY.md.

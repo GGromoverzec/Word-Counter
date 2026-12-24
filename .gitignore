@@ -1,0 +1,27 @@
+# Local environments, build output and caches
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+build/
+dist/
+work/
+release-candidate/
+models/
+cache/
+*.exe
+*.zip
+
+# User-generated local runtime data; never publish
+settings.json*
+wordcounter.log*
+*.log
+self-test.json
+*.wav
+*.mp3
+!/assets/mascot-meow.wav
+
+# Local development notes
+task_plan.md
+progress.md
+findings.md

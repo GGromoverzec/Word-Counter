@@ -1,0 +1,16 @@
+1.6.0-rc7 | Signal / Portable Google prerelease
+
+Changes from 1.5.0
+* Signal UI, portable-folder packaging and matching Window/EXE icon.
+* Whole-word/phrase matching, isolated speech sessions and optional Undo.
+* Recoverable local JSON settings, bounded in-memory recognition journal.
+* Unique active Windows capture endpoints; no silent ambiguous substitution.
+* OBS overlay and local mascot Easter egg; sound guarded during capture.
+* Online legacy Google recognition via HTTPS, first-use consent, no
+  local model or runtime model download.
+
+Windows x64 local portable package verification includes mock Google
+requests, asset checks and relocation. It is not proof of live Google
+accuracy, microphone reliability or service availability; native macOS/Linux
+portable packages are not yet verified. No public binary release is implied.
+Review license/asset notices before redistribution.

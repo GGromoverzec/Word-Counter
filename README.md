@@ -1,75 +1,76 @@
-# WordCounter
+# WordCounter 1.6.0-rc7
 
-WordCounter is a simple desktop app for counting specific spoken phrases through a microphone.
+[Українська](UKR_README.md) · [Русский](RUS_README.md)
 
-The app listens to speech, recognizes text, and increases the counter when one of the configured phrases is detected. It is useful for streams, games, local event tracking, or any situation where repeated voice commands need to be counted.
+WordCounter is a desktop counter for spoken words and phrases, designed for
+streams, games and other situations where repeated speech needs to be counted.
+Version 1.6.0-rc7 is a **pre-release**, with the Signal interface and Google
+speech recognition.
 
 ## Features
 
-- Speech recognition through a microphone
-- Custom phrase list
-- Recognition language selection: Russian, Ukrainian, English
-- Interface language selection: Ukrainian, Russian, English
-- Microphone selection in settings
-- Shows only active Windows input microphones
-- Recognition log
-- Option to enable or disable the log
-- Log keeps only the last 40 lines
-- Manual counter reset
-- Manual counter value input
-- Custom counter label text
-- Overlay mode
-- Remembers window size and position
-- Automatic settings saving
-- Runs without installing Python or extra libraries
-- Single-file `.exe` build
-- Custom app icon
+- Count whole words and phrases, including repeated non-overlapping matches.
+- Independent Ukrainian, Russian and English interface/recognition languages.
+- Start/Stop, manual count input, confirmation before reset, and Undo for the
+  most recent automatic increment.
+- Windows active microphone selection without duplicate audio-host routes;
+  distinct devices with the same name stay separate. An unavailable or
+  ambiguous selection is not silently replaced.
+- Optional Windows global Undo shortcut and green OBS chroma-key overlay.
+- Recognition journal (up to 40 recent entries in memory), optional logging,
+  and local recoverable JSON settings.
+- Portable Windows x64 folder build, Signal app icon and local mascot surprise.
 
-## Changes From Version 1.2.4 to 1.5.0
+## Run the source
 
-### Added
+Install Python 3.12, including Tk, and create a project virtual environment. On Windows:
 
-- Microphone selection in settings.
-- Saving selected microphone by both index and device name.
-- Manual counter value input.
-- Counter value validation: only whole numbers `0` and higher are accepted.
-- Microphone filtering through the Windows Core Audio API.
-- Portable-style launch without installing Python or libraries.
-- Custom app icon.
-- Option to enable or disable the log.
-- Log limit of the last 40 lines.
-- Window size and position persistence.
-- Overlay mode button moved to the main screen.
+~~~powershell
+py -3.12 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe WordCounter_1.6.py
+~~~
 
-### Fixed
+Select a microphone and recognition language, enter the phrases to count, and
+press Start. The first use with a new profile (or migrated offline profile)
+asks for permission to send snippets to Google.
 
-- Unstable behavior during long app sessions.
-- UI updates from the background listening thread.
-- Multiple listening threads starting after pressing `START` several times.
-- Delayed reaction when pressing `STOP`.
-- Selected microphone resetting after changing the interface language.
-- Overly large microphone list.
-- Unnecessary devices such as `Microsoft Sound Mapper`, `Primary Sound Capture Driver`, `Stereo Mix`, `Line In`, and technical duplicates.
-- `.exe` packaging issue with missing Tcl/Tk data.
-- Console windows appearing on launch.
-- Interface text encoding issues.
+## Portable build
 
-## Settings Location
+A Windows x64 portable folder has been verified. Build it from the source using
+the [Windows build guide](packaging_rc/BUILD.md), then start
+`WordCounter.exe` inside the complete `WordCounter` folder. It does not
+require a system Python installation. Do **not** copy only the EXE: keep
+`_internal`, `assets` and `locales` beside it. Copy the whole folder to
+move the app and its settings.
 
-In version 1.5.0, settings are stored next to the program:
+This source update does not itself publish a new binary release. macOS and
+Linux require their own native dependencies, builds and testing; they have
+not been verified for this pre-release.
 
-`settings.json`
+## Privacy and availability
 
-This makes it possible to move the app together with its settings to another computer.
+WordCounter recognizes speech online using SpeechRecognition's **legacy Google
+recognizer**. Internet access is required. Audio snippets are sent to Google
+over HTTPS only during a user-started recognition session after consent.
+The upstream generic test access may be restricted or revoked; there is no
+guarantee of service availability or commercial API support. No local model
+or automatic alternate recognizer is included.
 
-## Launch
+Settings/backup and the technical log stay in the portable folder; the
+recognition journal is memory-only. Do not share a live folder containing
+your personal settings. Read [privacy and service details](PRIVACY.md).
 
-Download the archive or program folder and run:
+## Tests and license
 
-`WordCounter_1.5.0.exe`
+Run `python -m unittest` and `python smoke_ui.py` in the project environment.
+The automated checks use mocked recognition and audio devices; they do not
+establish live Google accuracy or microphone reliability on other machines.
 
-Python and extra libraries are not required.
+The software is licensed under [MIT](LICENSE). The supplied mascot artwork and
+audio are distributed with permission separately; see
+[asset credits](assets/mascot-attribution.txt).
+[Third-party and binary-distribution notes](packaging_rc/THIRD-PARTY.txt).
 
-## Version
-
-Current version: `1.5.0`
+See [CHANGELOG.md](CHANGELOG.md) for the version history. The original
+[1.5.0 source](WordCounter_1.5.0.py) remains available.

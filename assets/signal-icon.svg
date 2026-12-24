@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Exact Signal/01 native masthead mark from signal_ui.Kit.brand. -->
+  <rect x="0" y="0" width="32" height="32" fill="#182a2e"/>
+  <rect x="1" y="1" width="30" height="30" fill="none" stroke="#5fb8b2" stroke-width="1"/>
+  <polyline points="4,9 8,9 11,23 16,13 21,23 24,9 28,9" fill="none" stroke="#7be7de" stroke-width="1.88235294117647" stroke-linejoin="round" stroke-linecap="butt"/>
+  <polyline points="5,27 10,27" fill="none" stroke="#487d7f" stroke-width="1"/>
+  <polyline points="22,4 27,4" fill="none" stroke="#487d7f" stroke-width="1"/>
+</svg>
